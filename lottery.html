@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>年会抽奖</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #f5f5f7;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 60px 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .title {
+            font-size: 48px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #ffffff, #c0c0c0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 20px;
+            color: #a1a1a6;
+            font-weight: 400;
+        }
+
+        .round-info {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .round-title {
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #f5f5f7;
+        }
+
+        .prize-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .prize-image {
+            width: 200px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .prize-info {
+            text-align: center;
+        }
+
+        .prize-name {
+            font-size: 28px;
+            font-weight: 600;
+            color: #f5f5f7;
+            margin-bottom: 10px;
+        }
+
+        .prize-count {
+            font-size: 18px;
+            color: #a1a1a6;
+        }
+
+        .lottery-machine {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 50px 30px;
+            margin-bottom: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .slot-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .slot {
+            width: 120px;
+            height: 150px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .slot-wrapper {
+            position: absolute;
+            width: 100%;
+            transition: transform 0.1s linear;
+        }
+
+        .slot-item {
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 600;
+            color: #f5f5f7;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            padding: 16px 48px;
+            font-size: 18px;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            font-family: inherit;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #007aff, #0051d5);
+            color: white;
+        }
+
+        .btn-start:hover:not(:disabled) {
+            background: linear-gradient(135deg, #0062cc, #0040a8);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 122, 255, 0.4);
+        }
+
+        .btn-stop {
+            background: linear-gradient(135deg, #ff375f, #cc0033);
+            color: white;
+        }
+
+        .btn-stop:hover:not(:disabled) {
+            background: linear-gradient(135deg, #e6003d, #b30029);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 55, 95, 0.4);
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #30d158, #28a745);
+            color: white;
+        }
+
+        .btn-next:hover:not(:disabled) {
+            background: linear-gradient(135deg, #28a745, #208637);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(48, 209, 88, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .winners-section {
+            margin-top: 50px;
+        }
+
+        .winners-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #f5f5f7;
+        }
+
+        .winners-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .winner-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 25px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .winner-card h3 {
+            font-size: 18px;
+            color: #a1a1a6;
+            margin-bottom: 15px;
+        }
+
+        .winner-list {
+            list-style: none;
+        }
+
+        .winner-list li {
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            margin-bottom: 8px;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .winner-list li::before {
+            content: '🎉';
+            font-size: 24px;
+        }
+
+        .stats {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+        }
+
+        .stats-text {
+            font-size: 18px;
+            color: #a1a1a6;
+        }
+
+        .final-results {
+            text-align: center;
+        }
+
+        .final-title {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 40px;
+            background: linear-gradient(90deg, #ffd700, #ffed4e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .final-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .final-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 35px;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .final-card-title {
+            font-size: 26px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #f5f5f7;
+        }
+
+        .final-card-prize {
+            font-size: 20px;
+            color: #ffd700;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        .btn-restart {
+            background: linear-gradient(135deg, #8e8e93, #636366);
+            color: white;
+            margin-top: 40px;
+        }
+
+        .btn-restart:hover {
+            background: linear-gradient(135deg, #636366, #48484a);
+            transform: translateY(-2px);
+        }
+
+        .current-winner {
+            text-align: center;
+            margin-top: 30px;
+            padding: 30px;
+            background: rgba(255, 215, 0, 0.1);
+            border-radius: 16px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .current-winner-label {
+            font-size: 18px;
+            color: #a1a1a6;
+            margin-bottom: 10px;
+        }
+
+        .current-winner-name {
+            font-size: 48px;
+            font-weight: 700;
+            color: #ffd700;
+            text-shadow: 0 2px 20px rgba(255, 215, 0, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 40px 20px;
+            }
+
+            .title {
+                font-size: 36px;
+            }
+
+            .subtitle {
+                font-size: 16px;
+            }
+
+            .round-title {
+                font-size: 24px;
+            }
+
+            .prize-image {
+                width: 150px;
+                height: 150px;
+            }
+
+            .prize-name {
+                font-size: 22px;
+            }
+
+            .slot {
+                width: 80px;
+                height: 120px;
+            }
+
+            .slot-item {
+                height: 120px;
+                font-size: 24px;
+            }
+
+            .btn {
+                padding: 12px 32px;
+                font-size: 16px;
+            }
+
+            .current-winner-name {
+                font-size: 36px;
+            }
+        }
+
+        .confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+    <canvas class="confetti-canvas" id="confetti"></canvas>
+    
+    <div class="container" id="app">
+        <div class="header">
+            <h1 class="title">年会抽奖</h1>
+            <p class="subtitle">2026 Annual Gala Lucky Draw</p>
+        </div>
+
+        <div id="lottery-screen">
+            <div class="round-info">
+                <h2 class="round-title" id="round-title">第一轮抽奖</h2>
+                
+                <div class="prize-section">
+                    <img class="prize-image" id="prize-image" src="" alt="奖品图片">
+                    <div class="prize-info">
+                        <div class="prize-name" id="prize-name">RTX 5090显卡</div>
+                        <div class="prize-count" id="prize-count">抽取 3 人</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lottery-machine">
+                <div class="slot-container" id="slot-container">
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-start" id="start-btn" onclick="startLottery()">开始</button>
+                    <button class="btn btn-stop" id="stop-btn" onclick="stopLottery()" disabled>停止</button>
+                </div>
+
+                <div id="current-winner-display"></div>
+            </div>
+
+            <div class="stats">
+                <p class="stats-text">剩余可抽取人数：<strong id="remaining-count">10</strong> 人</p>
+                <p class="stats-text">本轮已抽取：<strong id="current-round-count">0</strong> 人</p>
+            </div>
+
+            <div id="next-round-btn-container"></div>
+        </div>
+
+        <div id="final-screen" style="display: none;">
+            <div class="final-results">
+                <h2 class="final-title">🎊 抽奖结果 🎊</h2>
+                <div class="final-grid" id="final-grid"></div>
+                <button class="btn btn-restart" onclick="restartLottery()">重新开始</button>
+            </div>
+        </div>
+
+        <div class="winners-section" id="winners-section">
+            <h3 class="winners-title">中奖名单</h3>
+            <div class="winners-grid" id="winners-grid"></div>
+        </div>
+    </div>
+
+    <script>
+        const employees = ['张疆文', '刘琪', '杨帆', '邱倩', '孙宇', '沈太楠', '王卫', '黄倩', '周鹏', '爱泼斯坦'];
+        
+        const rounds = [
+            {
+                name: '第一轮抽奖',
+                prize: 'RTX 5090显卡',
+                count: 3,
+                image: 'https://images.unsplash.com/photo-1591488320449-011701bb6704?w=400&h=400&fit=crop'
+            },
+            {
+                name: '第二轮抽奖',
+                prize: '50克纯金金条',
+                count: 2,
+                image: 'https://images.unsplash.com/photo-1610375461246-83df859d849d?w=400&h=400&fit=crop'
+            },
+            {
+                name: '第三轮抽奖',
+                prize: '奥迪A8',
+                count: 1,
+                image: 'https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=400&h=400&fit=crop'
+            }
+        ];
+
+        let state = {
+            currentRound: 0,
+            availableEmployees: [...employees],
+            winners: {
+                0: [],
+                1: [],
+                2: []
+            },
+            isRolling: false,
+            slots: [],
+            intervals: [],
+            currentWinner: null
+        };
+
+        function init() {
+            updateRoundInfo();
+            createSlots();
+            updateStats();
+            updateWinnersDisplay();
+        }
+
+        function updateRoundInfo() {
+            const round = rounds[state.currentRound];
+            document.getElementById('round-title').textContent = round.name;
+            document.getElementById('prize-name').textContent = round.prize;
+            document.getElementById('prize-count').textContent = `抽取 ${round.count} 人`;
+            document.getElementById('prize-image').src = round.image;
+            document.getElementById('prize-image').onerror = function() {
+                this.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect fill="#3d3d3d" width="200" height="200"/><text x="50%" y="50%" fill="#999" font-size="20" text-anchor="middle" dy=".3em">奖品图片</text></svg>');
+            };
+        }
+
+        function createSlots() {
+            const container = document.getElementById('slot-container');
+            container.innerHTML = '';
+            state.slots = [];
+
+            const slotsCount = Math.min(3, state.availableEmployees.length);
+            
+            for (let i = 0; i < slotsCount; i++) {
+                const slot = document.createElement('div');
+                slot.className = 'slot';
+                
+                const wrapper = document.createElement('div');
+                wrapper.className = 'slot-wrapper';
+                wrapper.id = `slot-${i}`;
+                
+                for (let j = 0; j < 20; j++) {
+                    const item = document.createElement('div');
+                    item.className = 'slot-item';
+                    item.textContent = state.availableEmployees[j % state.availableEmployees.length];
+                    wrapper.appendChild(item);
+                }
+                
+                slot.appendChild(wrapper);
+                container.appendChild(slot);
+                state.slots.push(wrapper);
+            }
+        }
+
+        function startLottery() {
+            if (state.isRolling) return;
+            
+            state.isRolling = true;
+            state.currentWinner = null;
+            document.getElementById('start-btn').disabled = true;
+            document.getElementById('stop-btn').disabled = false;
+            document.getElementById('current-winner-display').innerHTML = '';
+            
+            playSound('start');
+            
+            state.intervals = [];
+            state.slots.forEach((slot, index) => {
+                let position = 0;
+                const interval = setInterval(() => {
+                    position += 150;
+                    slot.style.transform = `translateY(-${position}px)`;
+                    
+                    if (position >= 150 * 19) {
+                        position = 0;
+                        slot.style.transform = `translateY(0)`;
+                    }
+                }, 50);
+                state.intervals.push(interval);
+            });
+        }
+
+        function stopLottery() {
+            if (!state.isRolling) return;
+            
+            state.isRolling = false;
+            document.getElementById('stop-btn').disabled = true;
+            
+            state.intervals.forEach(interval => clearInterval(interval));
+            state.intervals = [];
+            
+            if (state.availableEmployees.length === 0) {
+                alert('没有可抽取的员工了！');
+                return;
+            }
+            
+            const randomIndex = Math.floor(Math.random() * state.availableEmployees.length);
+            const winner = state.availableEmployees[randomIndex];
+            
+            state.slots.forEach((slot, index) => {
+                const targetPosition = randomIndex * 150;
+                slot.style.transition = 'transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+                slot.style.transform = `translateY(-${targetPosition}px)`;
+            });
+            
+            setTimeout(() => {
+                state.slots.forEach(slot => {
+                    slot.style.transition = 'transform 0.1s linear';
+                });
+                
+                state.currentWinner = winner;
+                state.winners[state.currentRound].push(winner);
+                state.availableEmployees = state.availableEmployees.filter(e => e !== winner);
+                
+                displayCurrentWinner(winner);
+                playSound('win');
+                fireConfetti();
+                
+                updateStats();
+                updateWinnersDisplay();
+                
+                const round = rounds[state.currentRound];
+                if (state.winners[state.currentRound].length < round.count && state.availableEmployees.length > 0) {
+                    document.getElementById('start-btn').disabled = false;
+                    createSlots();
+                } else {
+                    showNextRoundButton();
+                }
+            }, 500);
+        }
+
+        function displayCurrentWinner(winner) {
+            const display = document.getElementById('current-winner-display');
+            display.innerHTML = `
+                <div class="current-winner">
+                    <div class="current-winner-label">🎉 恭喜中奖 🎉</div>
+                    <div class="current-winner-name">${winner}</div>
+                </div>
+            `;
+        }
+
+        function showNextRoundButton() {
+            const container = document.getElementById('next-round-btn-container');
+            
+            if (state.currentRound < rounds.length - 1) {
+                container.innerHTML = `
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button class="btn btn-next" onclick="nextRound()">进入下一轮</button>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button class="btn btn-next" onclick="showFinalResults()">查看最终结果</button>
+                    </div>
+                `;
+            }
+        }
+
+        function nextRound() {
+            state.currentRound++;
+            document.getElementById('next-round-btn-container').innerHTML = '';
+            document.getElementById('current-winner-display').innerHTML = '';
+            document.getElementById('start-btn').disabled = false;
+            
+            updateRoundInfo();
+            createSlots();
+            updateStats();
+        }
+
+        function showFinalResults() {
+            document.getElementById('lottery-screen').style.display = 'none';
+            document.getElementById('winners-section').style.display = 'none';
+            document.getElementById('final-screen').style.display = 'block';
+            
+            fireConfetti();
+            playSound('win');
+            
+            const grid = document.getElementById('final-grid');
+            grid.innerHTML = '';
+            
+            rounds.forEach((round, index) => {
+                const card = document.createElement('div');
+                card.className = 'final-card';
+                
+                const winnersList = state.winners[index].map(w => `<li>${w}</li>`).join('');
+                
+                card.innerHTML = `
+                    <h3 class="final-card-title">${round.name}</h3>
+                    <p class="final-card-prize">${round.prize}</p>
+                    <ul class="winner-list">${winnersList}</ul>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+
+        function restartLottery() {
+            state = {
+                currentRound: 0,
+                availableEmployees: [...employees],
+                winners: {
+                    0: [],
+                    1: [],
+                    2: []
+                },
+                isRolling: false,
+                slots: [],
+                intervals: [],
+                currentWinner: null
+            };
+            
+            document.getElementById('lottery-screen').style.display = 'block';
+            document.getElementById('winners-section').style.display = 'block';
+            document.getElementById('final-screen').style.display = 'none';
+            document.getElementById('next-round-btn-container').innerHTML = '';
+            document.getElementById('current-winner-display').innerHTML = '';
+            
+            init();
+        }
+
+        function updateStats() {
+            document.getElementById('remaining-count').textContent = state.availableEmployees.length;
+            document.getElementById('current-round-count').textContent = state.winners[state.currentRound].length;
+        }
+
+        function updateWinnersDisplay() {
+            const grid = document.getElementById('winners-grid');
+            grid.innerHTML = '';
+            
+            rounds.forEach((round, index) => {
+                if (state.winners[index].length > 0) {
+                    const card = document.createElement('div');
+                    card.className = 'winner-card';
+                    
+                    const winnersList = state.winners[index].map(w => `<li>${w}</li>`).join('');
+                    
+                    card.innerHTML = `
+                        <h3>${round.name} - ${round.prize}</h3>
+                        <ul class="winner-list">${winnersList}</ul>
+                    `;
+                    
+                    grid.appendChild(card);
+                }
+            });
+        }
+
+        function fireConfetti() {
+            const duration = 3000;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            const interval = setInterval(function() {
+                const timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                const particleCount = 50 * (timeLeft / duration);
+                
+                confetti(Object.assign({}, defaults, {
+                    particleCount,
+                    origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 }
+                }));
+                confetti(Object.assign({}, defaults, {
+                    particleCount,
+                    origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 }
+                }));
+            }, 250);
+        }
+
+        function playSound(type) {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            if (type === 'start') {
+                oscillator.frequency.setValueAtTime(440, audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(880, audioContext.currentTime + 0.1);
+            } else if (type === 'win') {
+                oscillator.frequency.setValueAtTime(523, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(659, audioContext.currentTime + 0.1);
+                oscillator.frequency.setValueAtTime(784, audioContext.currentTime + 0.2);
+                oscillator.frequency.setValueAtTime(1047, audioContext.currentTime + 0.3);
+            }
+
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        init();
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</body>
+</html>
